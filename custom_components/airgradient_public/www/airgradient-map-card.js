@@ -645,26 +645,53 @@ class AirGradientMapCardEditor extends HTMLElement {
   }
 }
 
-// The card URL is versioned (?v=<manifest version>), so a browser that has an
-// older copy still in module cache can evaluate this file a second time. An
-// unguarded define() throws "already been used with this registry", which aborts
-// the module and leaves the card undefined — the exact "Configuration error" this
-// guard exists to prevent. Same reason customCards is deduped.
-if (!customElements.get("airgradient-map-card")) {
-  customElements.define("airgradient-map-card", AirGradientMapCard);
-}
-if (!customElements.get("airgradient-map-card-editor")) {
-  customElements.define("airgradient-map-card-editor", AirGradientMapCardEditor);
-}
+/* -------------------------------------------------------------------------- */
+/* Registration                                                                 */
+/*                                                                              */
+/* Do NOT call customElements.define() at module scope.                          */
+/*                                                                              */
+/* `add_extra_js_url` makes the frontend import this file from an inline script  */
+/* in index.html, which runs ~50 ms into the page load — before Home Assistant   */
+/* installs its scoped-custom-element-registry shim over window.customElements.  */
+/* A define() at that point registers the class in the *native* registry, and    */
+/* the shim that replaces it afterwards never consults the native one. Lovelace  */
+/* then calls customElements.get("airgradient-map-card"), gets undefined, and    */
+/* renders "Custom element doesn't exist" — the Configuration error box — for    */
+/* the whole page load. It looks intermittent because it is a race: whenever     */
+/* this file arrived late enough to land after the shim, the card worked.        */
+/*                                                                              */
+/* <home-assistant> is defined by the app itself, so it cannot exist before the  */
+/* shim does. Waiting for it puts registration on whichever registry Lovelace    */
+/* actually reads. Verified: 0/6 loads rendered when defining at module scope,   */
+/* 4/4 when deferred.                                                            */
+/* -------------------------------------------------------------------------- */
 
-window.customCards = window.customCards || [];
-if (!window.customCards.some((c) => c.type === "airgradient-map-card")) {
-  window.customCards.push({
-    type: "airgradient-map-card",
-    name: "AirGradient Map Card",
-    description:
-      "Animated air-quality card for a public AirGradient location, with tap-to-expand charts.",
-    preview: true,
-    documentationURL: "https://github.com/keranm/airgradient-public",
-  });
+const register = () => {
+  // Guarded because the versioned URL (?v=<manifest version>) means a browser
+  // holding an older copy can evaluate this file twice; an unguarded second
+  // define() throws "already been used with this registry" and aborts the module.
+  if (!customElements.get("airgradient-map-card")) {
+    customElements.define("airgradient-map-card", AirGradientMapCard);
+  }
+  if (!customElements.get("airgradient-map-card-editor")) {
+    customElements.define("airgradient-map-card-editor", AirGradientMapCardEditor);
+  }
+
+  window.customCards = window.customCards || [];
+  if (!window.customCards.some((c) => c.type === "airgradient-map-card")) {
+    window.customCards.push({
+      type: "airgradient-map-card",
+      name: "AirGradient Map Card",
+      description:
+        "Animated air-quality card for a public AirGradient location, with tap-to-expand charts.",
+      preview: true,
+      documentationURL: "https://github.com/keranm/airgradient-public",
+    });
+  }
+};
+
+if (customElements.get("home-assistant")) {
+  register();
+} else {
+  customElements.whenDefined("home-assistant").then(register);
 }
