@@ -11,6 +11,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.loader import async_get_integration
 
 from .const import CARD_URL_PATH, DOMAIN
 from .coordinator import AirGradientPublicCoordinator
@@ -25,12 +26,26 @@ AirGradientPublicConfigEntry = ConfigEntry[AirGradientPublicCoordinator]
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Serve the bundled Lovelace card and load it on every dashboard."""
+    """Serve the bundled Lovelace card and load it on every dashboard.
+
+    The card must be cached. `add_extra_js_url` makes the frontend load it with a
+    bare, un-retried `import()` in index.html: if that one request is slow or
+    fails, the element is never defined and Lovelace renders "Custom element
+    doesn't exist" — a "Configuration error" box that only a page reload clears.
+    Served without cache headers this file was the only card JS on the instance
+    needing a live network round-trip on *every* page load, so it lost that race
+    intermittently. Cached, it comes off disk like every other card.
+
+    Caching means the URL has to carry the version, or an upgrade would keep
+    serving the stale card for the life of the cache entry. Same trick HACS uses
+    with `?hacstag=`. The query string does not affect static-path routing.
+    """
     card_path = Path(__file__).parent / "www" / "airgradient-map-card.js"
     await hass.http.async_register_static_paths(
-        [StaticPathConfig(CARD_URL_PATH, str(card_path), cache_headers=False)]
+        [StaticPathConfig(CARD_URL_PATH, str(card_path), cache_headers=True)]
     )
-    add_extra_js_url(hass, CARD_URL_PATH)
+    integration = await async_get_integration(hass, DOMAIN)
+    add_extra_js_url(hass, f"{CARD_URL_PATH}?v={integration.version}")
     return True
 
 

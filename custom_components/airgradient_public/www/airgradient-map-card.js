@@ -645,15 +645,26 @@ class AirGradientMapCardEditor extends HTMLElement {
   }
 }
 
-customElements.define("airgradient-map-card", AirGradientMapCard);
-customElements.define("airgradient-map-card-editor", AirGradientMapCardEditor);
+// The card URL is versioned (?v=<manifest version>), so a browser that has an
+// older copy still in module cache can evaluate this file a second time. An
+// unguarded define() throws "already been used with this registry", which aborts
+// the module and leaves the card undefined — the exact "Configuration error" this
+// guard exists to prevent. Same reason customCards is deduped.
+if (!customElements.get("airgradient-map-card")) {
+  customElements.define("airgradient-map-card", AirGradientMapCard);
+}
+if (!customElements.get("airgradient-map-card-editor")) {
+  customElements.define("airgradient-map-card-editor", AirGradientMapCardEditor);
+}
 
 window.customCards = window.customCards || [];
-window.customCards.push({
-  type: "airgradient-map-card",
-  name: "AirGradient Map Card",
-  description:
-    "Animated air-quality card for a public AirGradient location, with tap-to-expand charts.",
-  preview: true,
-  documentationURL: "https://github.com/keranm/airgradient-public",
-});
+if (!window.customCards.some((c) => c.type === "airgradient-map-card")) {
+  window.customCards.push({
+    type: "airgradient-map-card",
+    name: "AirGradient Map Card",
+    description:
+      "Animated air-quality card for a public AirGradient location, with tap-to-expand charts.",
+    preview: true,
+    documentationURL: "https://github.com/keranm/airgradient-public",
+  });
+}
