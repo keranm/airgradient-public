@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import logging
 from datetime import timedelta
 from typing import Any
@@ -38,7 +37,14 @@ async def async_fetch_current_measures(
     url = CURRENT_MEASURES_URL.format(location_id=location_id)
     async with session.get(url, timeout=REQUEST_TIMEOUT) as resp:
         resp.raise_for_status()
-        return await resp.json()
+        data = await resp.json()
+    if not isinstance(data, dict):
+        raise InvalidResponse(f"Unexpected response for location {location_id}")
+    return data
+
+
+class InvalidResponse(Exception):
+    """The API answered, but not with a location object."""
 
 
 class AirGradientPublicCoordinator(DataUpdateCoordinator[dict[str, Any]]):
@@ -62,5 +68,5 @@ class AirGradientPublicCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def _async_update_data(self) -> dict[str, Any]:
         try:
             return await async_fetch_current_measures(self.hass, self.location_id)
-        except (aiohttp.ClientError, asyncio.TimeoutError) as err:
+        except (aiohttp.ClientError, TimeoutError, InvalidResponse) as err:
             raise UpdateFailed(f"Error fetching AirGradient data: {err}") from err

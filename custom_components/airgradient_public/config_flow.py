@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 from typing import Any
 
 import aiohttp
@@ -24,7 +23,7 @@ from .const import (
     MAX_SCAN_INTERVAL_MINUTES,
     MIN_SCAN_INTERVAL_MINUTES,
 )
-from .coordinator import async_fetch_current_measures
+from .coordinator import InvalidResponse, async_fetch_current_measures
 
 USER_SCHEMA = vol.Schema(
     {
@@ -52,7 +51,7 @@ class AirGradientPublicConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors["base"] = (
                     "invalid_location" if err.status == 404 else "cannot_connect"
                 )
-            except (aiohttp.ClientError, asyncio.TimeoutError):
+            except (aiohttp.ClientError, TimeoutError, InvalidResponse):
                 errors["base"] = "cannot_connect"
             else:
                 name = (

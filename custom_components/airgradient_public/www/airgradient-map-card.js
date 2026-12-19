@@ -29,6 +29,15 @@ const categoryFor = (pm25) =>
 const fmt = (v, digits = 1) =>
   v == null || Number.isNaN(v) ? "–" : Number(v).toFixed(digits).replace(/\.0$/, "");
 
+/** Escape a value for interpolation into markup. The card name comes from the
+ *  entity's friendly_name, which for this integration is the location name set
+ *  by whoever owns the public sensor — untrusted third-party text. */
+const esc = (s) =>
+  String(s ?? "").replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+  );
+
 class AirGradientMapCard extends HTMLElement {
   static getStubConfig(hass) {
     const entity = Object.keys(hass?.states ?? {}).find(
@@ -300,7 +309,7 @@ class AirGradientMapCard extends HTMLElement {
       ? dailyMeans.reduce((a, r) => a + r.mean / UG_PER_CIGARETTE_DAY, 0)
       : null;
 
-    const name = this.shadowRoot.querySelector(".name").textContent;
+    const name = esc(this.shadowRoot.querySelector(".name").textContent);
     const tile = (title, value, sub) => `
       <div class="tile">
         <div class="tile-title">${title}</div>

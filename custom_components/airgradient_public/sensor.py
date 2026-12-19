@@ -13,8 +13,6 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import (
-    CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
-    CONCENTRATION_PARTS_PER_MILLION,
     PERCENTAGE,
     SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
     EntityCategory,
@@ -28,6 +26,20 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from . import AirGradientPublicConfigEntry
 from .const import DOMAIN, pm25_to_aqi
 from .coordinator import AirGradientPublicCoordinator
+
+# CONCENTRATION_* constants are deprecated (removed in HA 2027.8) in favour of
+# the UnitOfDensity / UnitOfRatio enums. Fall back on older cores that predate
+# the enums so the declared minimum version keeps working.
+try:
+    from homeassistant.const import UnitOfDensity, UnitOfRatio
+
+    UG_PER_M3 = UnitOfDensity.MICROGRAMS_PER_CUBIC_METER
+    PPM = UnitOfRatio.PARTS_PER_MILLION
+except ImportError:  # pragma: no cover - older Home Assistant
+    from homeassistant.const import (
+        CONCENTRATION_MICROGRAMS_PER_CUBIC_METER as UG_PER_M3,
+        CONCENTRATION_PARTS_PER_MILLION as PPM,
+    )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -57,7 +69,7 @@ SENSORS: tuple[AirGradientSensorDescription, ...] = (
         key="pm02",
         name="PM2.5",
         device_class=SensorDeviceClass.PM25,
-        native_unit_of_measurement=CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+        native_unit_of_measurement=UG_PER_M3,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda d: d.get("pm02"),
     ),
@@ -65,7 +77,7 @@ SENSORS: tuple[AirGradientSensorDescription, ...] = (
         key="pm01",
         name="PM1",
         device_class=SensorDeviceClass.PM1,
-        native_unit_of_measurement=CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+        native_unit_of_measurement=UG_PER_M3,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda d: d.get("pm01"),
     ),
@@ -73,7 +85,7 @@ SENSORS: tuple[AirGradientSensorDescription, ...] = (
         key="pm10",
         name="PM10",
         device_class=SensorDeviceClass.PM10,
-        native_unit_of_measurement=CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
+        native_unit_of_measurement=UG_PER_M3,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda d: d.get("pm10"),
     ),
@@ -89,7 +101,7 @@ SENSORS: tuple[AirGradientSensorDescription, ...] = (
         key="rco2",
         name="Carbon dioxide",
         device_class=SensorDeviceClass.CO2,
-        native_unit_of_measurement=CONCENTRATION_PARTS_PER_MILLION,
+        native_unit_of_measurement=PPM,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda d: d.get("rco2"),
     ),
