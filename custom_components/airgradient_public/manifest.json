@@ -1,13 +1,18 @@
 {
   "domain": "airgradient_public",
   "name": "AirGradient Public Location",
-  "codeowners": ["@keranm"],
+  "codeowners": [
+    "@keranm"
+  ],
   "config_flow": true,
-  "dependencies": ["http", "frontend"],
+  "dependencies": [
+    "http",
+    "frontend"
+  ],
   "documentation": "https://github.com/keranm/airgradient-public",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/keranm/airgradient-public/issues",
   "requirements": [],
-  "version": "0.1.8"
+  "version": "0.2.0"
 }

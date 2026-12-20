@@ -67,7 +67,7 @@ def _aqi_attrs(data: dict[str, Any]) -> dict[str, Any]:
 SENSORS: tuple[AirGradientSensorDescription, ...] = (
     AirGradientSensorDescription(
         key="pm02",
-        name="PM2.5",
+        translation_key="pm25",
         device_class=SensorDeviceClass.PM25,
         native_unit_of_measurement=UG_PER_M3,
         state_class=SensorStateClass.MEASUREMENT,
@@ -75,7 +75,7 @@ SENSORS: tuple[AirGradientSensorDescription, ...] = (
     ),
     AirGradientSensorDescription(
         key="pm01",
-        name="PM1",
+        translation_key="pm1",
         device_class=SensorDeviceClass.PM1,
         native_unit_of_measurement=UG_PER_M3,
         state_class=SensorStateClass.MEASUREMENT,
@@ -83,7 +83,7 @@ SENSORS: tuple[AirGradientSensorDescription, ...] = (
     ),
     AirGradientSensorDescription(
         key="pm10",
-        name="PM10",
+        translation_key="pm10",
         device_class=SensorDeviceClass.PM10,
         native_unit_of_measurement=UG_PER_M3,
         state_class=SensorStateClass.MEASUREMENT,
@@ -91,7 +91,7 @@ SENSORS: tuple[AirGradientSensorDescription, ...] = (
     ),
     AirGradientSensorDescription(
         key="aqi",
-        name="Air quality index",
+        translation_key="aqi",
         device_class=SensorDeviceClass.AQI,
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=_aqi_value,
@@ -99,7 +99,7 @@ SENSORS: tuple[AirGradientSensorDescription, ...] = (
     ),
     AirGradientSensorDescription(
         key="rco2",
-        name="Carbon dioxide",
+        translation_key="carbon_dioxide",
         device_class=SensorDeviceClass.CO2,
         native_unit_of_measurement=PPM,
         state_class=SensorStateClass.MEASUREMENT,
@@ -107,7 +107,7 @@ SENSORS: tuple[AirGradientSensorDescription, ...] = (
     ),
     AirGradientSensorDescription(
         key="atmp",
-        name="Temperature",
+        translation_key="temperature",
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
@@ -115,7 +115,7 @@ SENSORS: tuple[AirGradientSensorDescription, ...] = (
     ),
     AirGradientSensorDescription(
         key="rhum",
-        name="Humidity",
+        translation_key="humidity",
         device_class=SensorDeviceClass.HUMIDITY,
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -123,29 +123,26 @@ SENSORS: tuple[AirGradientSensorDescription, ...] = (
     ),
     AirGradientSensorDescription(
         key="tvocIndex",
-        name="TVOC index",
+        translation_key="tvoc_index",
         state_class=SensorStateClass.MEASUREMENT,
-        icon="mdi:molecule",
         value_fn=lambda d: d.get("tvocIndex"),
     ),
     AirGradientSensorDescription(
         key="noxIndex",
-        name="NOx index",
+        translation_key="nox_index",
         state_class=SensorStateClass.MEASUREMENT,
-        icon="mdi:molecule",
         value_fn=lambda d: d.get("noxIndex"),
     ),
     AirGradientSensorDescription(
         key="pm003Count",
-        name="PM0.3 count",
+        translation_key="pm03_count",
         state_class=SensorStateClass.MEASUREMENT,
-        icon="mdi:blur",
         entity_registry_enabled_default=False,
         value_fn=lambda d: d.get("pm003Count"),
     ),
     AirGradientSensorDescription(
         key="wifi",
-        name="Wi-Fi signal",
+        translation_key="wifi_signal",
         device_class=SensorDeviceClass.SIGNAL_STRENGTH,
         native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
         state_class=SensorStateClass.MEASUREMENT,

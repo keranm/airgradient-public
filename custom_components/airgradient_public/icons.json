@@ -1,0 +1,15 @@
+{
+  "entity": {
+    "sensor": {
+      "tvoc_index": {
+        "default": "mdi:scent"
+      },
+      "nox_index": {
+        "default": "mdi:smog"
+      },
+      "pm03_count": {
+        "default": "mdi:grain"
+      }
+    }
+  }
+}

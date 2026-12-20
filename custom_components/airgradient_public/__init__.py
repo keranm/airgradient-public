@@ -10,10 +10,11 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
-from .const import CARD_URL_PATH, DOMAIN
+from .const import CARD_URL_PATH, CONF_LOCATION_ID, DOMAIN, ISSUE_LOCATION_GONE
 from .coordinator import AirGradientPublicCoordinator
 
 PLATFORMS = [Platform.SENSOR]
@@ -74,3 +75,14 @@ async def async_unload_entry(
 ) -> bool:
     """Unload a config entry."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(
+    hass: HomeAssistant, entry: AirGradientPublicConfigEntry
+) -> None:
+    """Drop the location-gone notice with the entry it was about."""
+    ir.async_delete_issue(
+        hass,
+        DOMAIN,
+        ISSUE_LOCATION_GONE.format(location_id=entry.data[CONF_LOCATION_ID]),
+    )

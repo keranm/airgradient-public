@@ -2,19 +2,28 @@
   "config": {
     "step": {
       "user": {
-        "title": "AirGradient public location",
-        "description": "Enter the location ID of a public AirGradient monitor. Open the sensor on the [AirGradient map]({map_url}) and use the `locationId` shown by the API, e.g. 66612.",
+        "title": "Choose a public AirGradient location",
+        "description": "These are the {count} public locations nearest your home, out of {total} that AirGradient's public API serves. Pick one, or choose to enter a location ID.",
+        "data": {
+          "location": "Location"
+        }
+      },
+      "manual": {
+        "title": "Enter a location ID",
+        "description": "Open the sensor on the [AirGradient map]({map_url}) and use its `locationId`, e.g. 66612. Not every sensor on the map can be followed: SensorCommunity sensors, and some AirGradient ones whose owners keep them private, are on the map but not in the public API.",
         "data": {
           "location_id": "Location ID"
         }
       }
     },
     "error": {
-      "invalid_location": "No public location with this ID was found.",
+      "not_public": "AirGradient's public API has no location with this ID. It may be a SensorCommunity sensor, or one whose owner hasn't made it public. Only locations the API serves can be added.",
       "cannot_connect": "Could not connect to the AirGradient API."
     },
     "abort": {
-      "already_configured": "This location is already configured."
+      "already_configured": "This location is already configured.",
+      "not_public": "AirGradient's public API no longer serves this location.",
+      "cannot_connect": "Could not connect to the AirGradient API."
     }
   },
   "options": {
@@ -25,6 +34,49 @@
           "scan_interval_minutes": "Update interval (minutes)"
         }
       }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "pm25": {
+        "name": "PM2.5"
+      },
+      "pm1": {
+        "name": "PM1"
+      },
+      "pm10": {
+        "name": "PM10"
+      },
+      "aqi": {
+        "name": "Air quality index"
+      },
+      "carbon_dioxide": {
+        "name": "Carbon dioxide"
+      },
+      "temperature": {
+        "name": "Temperature"
+      },
+      "humidity": {
+        "name": "Humidity"
+      },
+      "tvoc_index": {
+        "name": "TVOC index"
+      },
+      "nox_index": {
+        "name": "NOx index"
+      },
+      "pm03_count": {
+        "name": "PM0.3 count"
+      },
+      "wifi_signal": {
+        "name": "Wi-Fi signal"
+      }
+    }
+  },
+  "issues": {
+    "location_gone": {
+      "title": "{name} is no longer on AirGradient's public API",
+      "description": "AirGradient's public API answers \"not found\" for location {location_id}, so its sensors are unavailable. The owner may have taken it off the public map, or moved the monitor to a new location ID. If it doesn't come back, delete this entry and add another location. You can browse what's available on the [AirGradient map]({map_url}). This notice clears itself if the location returns."
     }
   }
 }

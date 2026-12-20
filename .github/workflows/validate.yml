@@ -47,3 +47,5 @@ jobs:
           ruff format --check .
       - name: Pytest
         run: pytest -q
+      - name: Bundled card matches its card release
+        run: python script/sync_card.py --check

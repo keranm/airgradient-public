@@ -6,6 +6,11 @@ DOMAIN = "airgradient_public"
 
 API_BASE = "https://api.airgradient.com/public/api/v1"
 CURRENT_MEASURES_URL = API_BASE + "/world/locations/{location_id}/measures/current"
+# Every location the public API serves (~3,000, ~1.6 MB). The AirGradient map
+# shows more than this: SensorCommunity sensors and some AirGradient ones are
+# on the map but not in the API, and their IDs 404.
+ALL_LOCATIONS_URL = API_BASE + "/world/locations/measures/current"
+MAP_URL = "https://www.airgradient.com/map"
 
 CONF_LOCATION_ID = "location_id"
 CONF_SCAN_INTERVAL_MINUTES = "scan_interval_minutes"
@@ -13,6 +18,11 @@ CONF_SCAN_INTERVAL_MINUTES = "scan_interval_minutes"
 DEFAULT_SCAN_INTERVAL_MINUTES = 3
 MIN_SCAN_INTERVAL_MINUTES = 1
 MAX_SCAN_INTERVAL_MINUTES = 60
+
+# How many of the nearest locations the setup picker offers.
+PICKER_SIZE = 25
+
+ISSUE_LOCATION_GONE = "location_gone_{location_id}"
 
 CARD_URL_PATH = "/airgradient_public_files/airgradient-map-card.js"
 

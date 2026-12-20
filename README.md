@@ -54,15 +54,21 @@ charts (see below) and for use anywhere else in HA.
 ### 2. Lovelace card (`custom:airgradient-map-card`)
 Bundled with the integration and auto-registered — **no separate dashboard resource to add.**
 
+The card is the [Air Quality Scene Card](https://github.com/keranm/air-quality-scene-card),
+registered under its own tag. It is generated from a tagged release of that card, so both get
+every fix. If you also install the scene card from HACS, the two don't interfere.
+
 - **Compact view** (shown above): an animated scene — drifting clouds, a bobbing mascot
-  whose face and colour follow the air-quality category — with the current PM2.5 reading and
-  temperature / humidity / CO₂ chips.
+  whose face and colour follow the air-quality category — with the current reading and a chip
+  for every other reading the location reports.
 - **Tap to expand** into a detail sheet with:
-  - a **24-hour PM2.5 chart** (colour-coded by category),
+  - a **24-hour chart** (colour-coded by category),
   - **last 12 h** and **last 24 h** averages,
   - a **WHO annual-guideline** comparison (how many × the 5 µg/m³ guideline),
-  - a **cigarettes-equivalent** figure, and
-  - a **10-days-by-hour heatmap**.
+  - a **cigarettes-equivalent** figure,
+  - a **10-days-by-hour heatmap**, and
+  - a 24-hour chart for every other reading.
+- A `square` layout, PM2.5 / CO₂ / PM10 / VOC / NOx headlines, and an optional WHO scale.
 
 ---
 
@@ -100,10 +106,17 @@ restart Home Assistant.
 ### Add the integration
 
 1. **Settings → Devices & Services → Add Integration → “AirGradient Public Location”.**
-2. Enter the **location ID** of the public sensor you want to follow, then submit. The
-   integration validates it against the API and names the device automatically.
+2. Pick a location from the list. It shows the 25 public locations nearest your Home
+   Assistant home location, with distance and whether each monitor is indoor or outdoor. The
+   integration names the device automatically.
+3. To follow one further away, choose **Enter a location ID instead**.
 
-**Finding a location ID:** open the sensor on the [AirGradient map](https://www.airgradient.com/map),
+**Not every sensor on the map can be followed.** The map also shows SensorCommunity sensors,
+and some AirGradient monitors whose owners keep them private. AirGradient's public API serves
+neither (about 3,000 locations are on it), so their IDs answer "not found". If a location you
+follow later disappears from the API, Home Assistant raises a Repair notice saying so.
+
+**Finding a location ID by hand:** open the sensor on the [AirGradient map](https://www.airgradient.com/map),
 then confirm the ID via the API:
 
 ```
@@ -129,8 +142,8 @@ type: custom:airgradient-map-card
 entity: sensor.<your_location>_pm2_5
 ```
 
-The card auto-discovers the temperature, humidity, and CO₂ sensors from the **same device**,
-so `entity` (the PM2.5 sensor) is the only required option.
+The card auto-discovers every other reading from the **same device**, so `entity` is the
+only required option.
 
 > 💡 **After installing or updating the card**, hard-refresh your browser once
 > (**Cmd/Ctrl + Shift + R**) so it loads the new JavaScript. This is normal for any HACS
@@ -140,11 +153,15 @@ so `entity` (the PM2.5 sensor) is the only required option.
 
 | Option | Required | Description |
 |---|---|---|
-| `entity` | ✅ | The PM2.5 sensor to display. |
+| `entity` | ✅ | The sensor to display: PM2.5, or CO₂, PM10, TVOC index or NOx index. |
 | `name` | – | Override the title (defaults to the device name). |
-| `temperature` | – | Explicit temperature entity (otherwise auto-detected). |
-| `humidity` | – | Explicit humidity entity (otherwise auto-detected). |
-| `co2` | – | Explicit CO₂ entity (otherwise auto-detected). |
+| `view` | – | `scene` (default) or `square`. |
+| `standard` | – | `epa` (default) or `who`, for PM2.5 and PM10. |
+| `chips` | – | `auto` (default), `minimal`, or a list of reading keys. |
+
+The card has every option of the
+[Air Quality Scene Card](https://github.com/keranm/air-quality-scene-card#options); the
+visual editor shows them all.
 
 ---
 
@@ -199,3 +216,16 @@ re-polls every few minutes and will restore the real value.)
 Air quality data is provided by [AirGradient](https://www.airgradient.com/) under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). This project is not
 affiliated with or endorsed by AirGradient; the card artwork is original.
+
+## Development
+
+```sh
+pip install -r requirements_test.txt
+ruff check . && ruff format --check .
+pytest -q
+```
+
+The bundled card in `custom_components/airgradient_public/www/` is generated. Don't edit it:
+fix the card in [air-quality-scene-card](https://github.com/keranm/air-quality-scene-card),
+release it, then run `script/sync_card.py <tag>`. CI fails if the copy differs from that
+release.
