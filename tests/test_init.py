@@ -74,6 +74,9 @@ def test_aqi_breakpoints() -> None:
     assert pm25_to_aqi(9.1) == (51, "moderate")
     assert pm25_to_aqi(35.4) == (100, "moderate")
     assert pm25_to_aqi(55.5) == (151, "unhealthy")
+    assert pm25_to_aqi(225.5) == (301, "hazardous")
+    assert pm25_to_aqi(250) == (350, "hazardous")
+    assert pm25_to_aqi(325.4) == (500, "hazardous")
     assert pm25_to_aqi(600) == (500, "hazardous")
     assert pm25_to_aqi(-3) == (0, "good")
 
