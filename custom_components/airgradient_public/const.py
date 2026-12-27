@@ -34,7 +34,7 @@ PM25_AQI_BREAKPOINTS: list[tuple[float, float, int, int, str]] = [
     (35.5, 55.4, 101, 150, "unhealthy_sensitive"),
     (55.5, 125.4, 151, 200, "unhealthy"),
     (125.5, 225.4, 201, 300, "very_unhealthy"),
-    (225.5, 500.4, 301, 500, "hazardous"),
+    (225.5, 325.4, 301, 500, "hazardous"),
 ]
 
 
