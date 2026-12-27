@@ -220,10 +220,13 @@ affiliated with or endorsed by AirGradient; the card artwork is original.
 ## Development
 
 ```sh
-pip install -r requirements_test.txt
+sh script/install_test_deps.sh
 ruff check . && ruff format --check .
 pytest -q
 ```
+
+The install script holds Home Assistant's own libraries to the versions the pinned Home Assistant
+release uses, so a new upstream library release can't break the tests on its own.
 
 The bundled card in `custom_components/airgradient_public/www/` is generated. Don't edit it:
 fix the card in [air-quality-scene-card](https://github.com/keranm/air-quality-scene-card),

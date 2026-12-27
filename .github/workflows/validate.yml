@@ -40,7 +40,7 @@ jobs:
         with:
           python-version: "3.14"
       - name: Install
-        run: pip install -r requirements_test.txt
+        run: sh script/install_test_deps.sh
       - name: Ruff
         run: |
           ruff check .
